@@ -1,6 +1,7 @@
 // Offline-Cache für die st.o.lz Kasse. Bei Änderungen an index.html VERSION erhöhen.
-const VERSION = 'stolz-kasse-v1';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const VERSION = 'stolz-kasse-v3';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg',
+  './fotos/lieblingsplatz.jpg', './fotos/lichterkrippe.jpg', './fotos/eichelkoerbchen.jpg', './fotos/kuerbis.jpg', './fotos/haekeltablett.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
