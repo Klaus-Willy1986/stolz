@@ -101,6 +101,9 @@ label{display:block;font-size:.85rem;color:var(--grau);margin:.7rem 0 .25rem}
 .ph.c-holz{background-color:#b99a72}.ph.c-garn{background-color:#c79a8a}.ph.c-stoff{background-color:#8fa3bd}.ph.c-gips{background-color:#a9aca6}.ph.c-sonst{background-color:#8fa392}
 .tile .badge{z-index:2}
 .chip .th{display:inline-block;width:1.6rem;height:1.6rem;border-radius:50%;vertical-align:middle;margin:-.3rem .45rem -.3rem -.55rem;background:#cfd8d1 center/cover no-repeat}
+.thumb{width:3.2rem;flex:none}
+.thumb .ph{padding-top:100%;border-radius:8px}
+.thumb .ph b{font-size:1.4rem}
 .photoRow{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .photoRow .ph{width:4.5rem;height:4.5rem;padding-top:0;border-radius:12px}
 /* Tablet: Produkte links, Warenkorb rechts */
@@ -159,9 +162,20 @@ function seed() {
 }
 let S = load();
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.products) return d; } catch (e) {}
-  return seed();
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.products) return normalize(d); } catch (e) {}
+  return normalize(seed());
 }
+// Ältere Daten und Backups ohne eigene Kategorien bekommen die Standard-Kategorien.
+function normalize(d) {
+  d.settings = d.settings || {float:0, demo:false};
+  d.sales = d.sales || [];
+  if (!Array.isArray(d.cats) || !d.cats.length) d.cats = Object.entries(CATS).map(([id, name]) => ({id, name}));
+  d.products.forEach(p => { if (!d.cats.some(c => c.id === p.cat)) d.cats.push({id:p.cat, name:CATS[p.cat] || p.cat}); });
+  return d;
+}
+const catName = id => (S.cats.find(c => c.id === id) || {}).name || CATS[id] || id;
+const PAL = ['#b99a72', '#c79a8a', '#8fa3bd', '#a9aca6', '#8fa392', '#c4a35a', '#9b8fb0', '#7fa8a3'];
+const catColor = id => PAL[[...String(id)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PAL.length];
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Speichern fehlgeschlagen! Bitte Backup machen.'); }
 }
@@ -207,14 +221,14 @@ function demoNote() {
 }
 const isWide = () => window.matchMedia('(min-width: 820px)').matches;
 const imgCss = u => `background-image:url('${String(u).replace(/'/g, '%27')}')`;
-const photo = p => p.img ? `<span class="ph" style="${imgCss(p.img)}"></span>` : `<span class="ph c-${p.cat}"><b>${esc((p.name || '?').trim().charAt(0).toUpperCase())}</b></span>`;
+const photo = p => p.img ? `<span class="ph" style="${imgCss(p.img)}"></span>` : `<span class="ph" style="background-color:${catColor(p.cat)}"><b>${esc((p.name || '?').trim().charAt(0).toUpperCase())}</b></span>`;
 function viewKasse() {
   const left = viewKasseLeft();
   if (!isWide()) return left;
   return `<div class="split"><div class="left">${left}</div><aside class="cartpane"><h2 class="ph2">Warenkorb</h2>${cart.length ? cartBody() : '<div class="leerhinweis">Tippe links auf ein Produkt.</div>'}</aside></div>`;
 }
 function viewKasseLeft() {
-  const cats = ['alle', ...Object.keys(CATS).filter(k => S.products.some(p => p.cat === k))];
+  const cats = ['alle', ...S.cats.map(c => c.id).filter(k => S.products.some(p => p.cat === k))];
   const q = ui.q.trim().toLowerCase();
   const list = S.products.filter(p => (ui.cat === 'alle' || p.cat === ui.cat) &&
     (!q || (p.name + ' ' + p.variants.map(v => v.name).join(' ')).toLowerCase().includes(q)));
@@ -235,20 +249,22 @@ function viewKasseLeft() {
   }).join('');
   return `${demoNote()}
     <div class="bar"><input id="q" type="search" placeholder="Suchen …" value="${esc(ui.q)}" autocomplete="off"><button class="btn" data-act="freePos">+ Betrag</button></div>
-    <div class="chips">${cats.map(c => `<button class="chip ${ui.cat === c ? 'on' : ''}" data-act="cat" data-id="${c}">${c === 'alle' ? '' : (t => t ? `<span class="th" style="${imgCss(t.img)}"></span>` : '')(S.products.find(p => p.cat === c && p.img))}${c === 'alle' ? 'Alle' : CATS[c]}</button>`).join('')}</div>
+    <div class="chips">${cats.map(c => `<button class="chip ${ui.cat === c ? 'on' : ''}" data-act="cat" data-id="${c}">${c === 'alle' ? '' : (t => t ? `<span class="th" style="${imgCss(t.img)}"></span>` : '')(S.products.find(p => p.cat === c && p.img))}${c === 'alle' ? 'Alle' : esc(catName(c))}</button>`).join('')}</div>
     ${list.length ? `<div class="grid">${tiles}</div>` : `<div class="leerhinweis">Nichts gefunden.<br>Mit „+ Betrag“ kannst du einen freien Betrag kassieren.</div>`}`;
 }
 function viewProdukte() {
-  const groups = Object.keys(CATS).map(k => {
-    const ps = S.products.filter(p => p.cat === k);
+  const groups = S.cats.map(c => {
+    const ps = S.products.filter(p => p.cat === c.id);
     if (!ps.length) return '';
-    return `<div class="grp">${CATS[k]}</div><div class="card" style="padding:.2rem 1rem">${ps.map(p => `
+    return `<div class="grp">${esc(c.name)}</div><div class="card" style="padding:.2rem 1rem">${ps.map(p => `
       <div class="row" data-act="edit" data-id="${p.id}" style="cursor:pointer">
+        <span class="thumb">${photo(p)}</span>
         <div class="grow"><div class="t">${esc(p.name)}</div>
         <div class="s">${p.variants.map(v => `${esc(v.name)} ${eur(v.price)}${v.stock !== null ? ' (' + v.stock + ')' : ''}`).join(' · ')}</div></div>
         <span>›</span></div>`).join('')}</div>`;
   }).join('');
-  return `${demoNote()}<button class="btn prim big" data-act="new">+ Neues Produkt</button>${groups}
+  return `${demoNote()}<button class="btn prim big" data-act="new">+ Neues Produkt</button>
+    <button class="btn big" style="margin-top:.5rem;padding:.7rem;font-size:1rem" data-act="cats">Kategorien verwalten</button>${groups}
     <p class="hint">Bestand leer lassen = unbegrenzt. Bei Einzelstücken Bestand 1 eintragen, dann ist es nach dem Verkauf automatisch weg.</p>`;
 }
 const salesOf = d => S.sales.filter(s => tag(s.t) === d);
@@ -260,7 +276,7 @@ function viewAbschluss() {
   const per = {};
   ok.forEach(s => s.items.forEach(i => { const k = i.name + (i.vname ? ' – ' + i.vname : ''); per[k] = per[k] || {q:0, e:0}; per[k].q += i.qty; per[k].e += i.qty * i.price; }));
   const perCat = {};
-  ok.forEach(s => s.items.forEach(i => { perCat[i.cat] = (perCat[i.cat] || 0) + i.qty * i.price; }));
+  ok.forEach(s => s.items.forEach(i => { const k = i.catn || catName(i.cat); perCat[k] = (perCat[k] || 0) + i.qty * i.price; }));
   const top = Object.entries(per).sort((a, b) => b[1].e - a[1].e);
   return `
     <div class="bar"><input id="day" type="date" value="${ui.day}"></div>
@@ -275,7 +291,7 @@ function viewAbschluss() {
       <input class="in" id="float" inputmode="decimal" value="${(S.settings.float / 100).toFixed(2).replace('.', ',')}">
       <div class="kv b" style="margin-top:.6rem"><span>Soll in der Kasse (bar + Trinkgeld bar)</span><span>${eur(S.settings.float + bar + tipsBar)}</span></div>
     </div>
-    ${Object.keys(perCat).length ? `<div class="card"><h3>Nach Material</h3>${Object.entries(perCat).map(([k, v]) => `<div class="kv"><span>${CATS[k] || k}</span><span>${eur(v)}</span></div>`).join('')}</div>` : ''}
+    ${Object.keys(perCat).length ? `<div class="card"><h3>Nach Material</h3>${Object.entries(perCat).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${eur(v)}</span></div>`).join('')}</div>` : ''}
     ${top.length ? `<div class="card"><h3>Verkauft</h3>${top.map(([k, v]) => `<div class="kv"><span>${v.q}× ${esc(k)}</span><span>${eur(v.e)}</span></div>`).join('')}</div>` : ''}
     <div class="card"><h3>Verkäufe</h3>${all.length ? [...all].reverse().map(s => `
       <div class="row"><div class="grow ${s.void ? 'void' : ''}"><div class="t">${uhr(s.t)} · ${eur(s.total)}${s.tip ? ' (+' + eur(s.tip) + ' Trinkgeld)' : ''} · ${s.pay}</div>
@@ -295,7 +311,18 @@ function viewAbschluss() {
 
 /* ---------- Sheets ---------- */
 function open(html) { layer = html; renderLayer(); }
-function close() { layer = null; renderLayer(); }
+function close() { layer = null; render(); }
+function catSheet() {
+  open(() => head('Kategorien') + S.cats.map((c, i) => {
+    const n = S.products.filter(p => p.cat === c.id).length;
+    return `<div class="row"><div class="grow"><input class="in" data-ci="${i}" value="${esc(c.name)}"><div class="s">${n} ${n === 1 ? 'Produkt' : 'Produkte'}</div></div>
+      <button class="x" data-act="cup" data-i="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button class="x" data-act="cdown" data-i="${i}" ${i === S.cats.length - 1 ? 'disabled' : ''}>↓</button>
+      <button class="x" data-act="cdel" data-i="${i}">×</button></div>`;
+  }).join('') + `<label>Neue Kategorie</label>
+    <div style="display:flex;gap:.4rem"><input class="in" id="cnew" placeholder="z. B. Weihnachtsdeko"><button class="btn prim" data-act="cadd">Hinzufügen</button></div>
+    <p class="hint">Namen direkt im Feld ändern. Löschen geht nur, wenn kein Produkt mehr in der Kategorie liegt.</p>`);
+}
 function renderLayer() {
   const el = $('#layer');
   if (!layer) { el.innerHTML = ''; return; }
@@ -366,13 +393,13 @@ function freeSheet() {
 }
 function editSheet(id) {
   const isNew = !id;
-  const p = isNew ? {id:uid(), name:'', cat:'holz', variants:[{id:uid(), name:'Standard', price:0, stock:null}]} : JSON.parse(JSON.stringify(prod(id)));
+  const p = isNew ? {id:uid(), name:'', cat:S.cats[0].id, variants:[{id:uid(), name:'Standard', price:0, stock:null}]} : JSON.parse(JSON.stringify(prod(id)));
   window._edit = {p, isNew};
   open(() => {
     const e = window._edit.p;
     return head(isNew ? 'Neues Produkt' : 'Produkt bearbeiten') + `
       <label>Name</label><input class="in" id="en" value="${esc(e.name)}" placeholder="z. B. Eichelkörbchen">
-      <label>Material</label><select class="in" id="ec">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${e.cat === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <label>Material</label><select class="in" id="ec">${S.cats.map(c => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
       <label>Foto</label>
       <div class="photoRow">${photo(e)}
         <button class="btn small" data-act="photo">Foto aufnehmen / wählen</button>
@@ -405,9 +432,9 @@ function finishSale() {
   const total = cartTotal();
   if (!cart.length) return;
   const items = cart.map(c => {
-    if (c.free) return {name:c.name, vname:'', cat:'sonst', price:c.price, qty:c.qty};
+    if (c.free) return {name:c.name, vname:'', cat:'sonst', catn:'Sonstiges', price:c.price, qty:c.qty};
     const p = prod(c.pid), v = varOf(p, c.vid);
-    return {pid:p.id, vid:v.id, name:p.name, vname:p.variants.length > 1 ? v.name : '', cat:p.cat, price:v.price, qty:c.qty};
+    return {pid:p.id, vid:v.id, name:p.name, vname:p.variants.length > 1 ? v.name : '', cat:p.cat, catn:catName(p.cat), price:v.price, qty:c.qty};
   });
   const sale = {id:uid(), t:Date.now(), items, total, tip:pay.tip || 0, pay:pay.method, given:pay.method === 'bar' ? pay.given : null};
   cart.forEach(c => { if (c.free) return; const v = varOf(prod(c.pid), c.vid); if (v && v.stock !== null) v.stock = Math.max(0, v.stock - c.qty); });
@@ -451,7 +478,7 @@ function shrink(file) {   // Foto quadratisch zuschneiden und klein speichern (s
 }
 function csv() {
   const rows = [['Datum', 'Uhrzeit', 'Zahlart', 'Produkt', 'Variante', 'Material', 'Menge', 'Einzelpreis', 'Zeilensumme', 'Verkaufssumme', 'Trinkgeld (je Verkauf)', 'Storniert']];
-  S.sales.forEach(s => s.items.forEach(i => rows.push([tag(s.t), uhr(s.t), s.pay, i.name, i.vname, CATS[i.cat] || i.cat, i.qty,
+  S.sales.forEach(s => s.items.forEach(i => rows.push([tag(s.t), uhr(s.t), s.pay, i.name, i.vname, i.catn || catName(i.cat), i.qty,
     (i.price / 100).toFixed(2).replace('.', ','), (i.price * i.qty / 100).toFixed(2).replace('.', ','), (s.total / 100).toFixed(2).replace('.', ','), ((s.tip || 0) / 100).toFixed(2).replace('.', ','), s.void ? 'ja' : ''])));
   const txt = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   download(`stolz-verkaeufe-${tag(Date.now())}.csv`, '﻿' + txt, 'text/csv');
@@ -496,6 +523,23 @@ document.addEventListener('click', e => {
   if (a === 'delP') { if (confirm('Produkt wirklich löschen? Bereits verkaufte Artikel bleiben im Abschluss erhalten.')) { S.products = S.products.filter(x => x.id !== window._edit.p.id); cart = cart.filter(c => c.free || c.pid !== window._edit.p.id); save(); layer = null; render(); } return; }
   if (a === 'void') return voidSale(id);
   if (a === 'csv') return csv();
+  if (a === 'cats') return catSheet();
+  if (a === 'cadd') {
+    const name = $('#cnew').value.trim(); if (!name) return toast('Bitte einen Namen eingeben');
+    if (S.cats.some(c => c.name.toLowerCase() === name.toLowerCase())) return toast('Die Kategorie gibt es schon');
+    S.cats.push({id:'k' + uid(), name}); save(); return refresh();
+  }
+  if (a === 'cup' || a === 'cdown') {
+    const i = +t.dataset.i, j = a === 'cup' ? i - 1 : i + 1; if (j < 0 || j >= S.cats.length) return;
+    [S.cats[i], S.cats[j]] = [S.cats[j], S.cats[i]]; save(); return refresh();
+  }
+  if (a === 'cdel') {
+    const c = S.cats[+t.dataset.i], n = S.products.filter(p => p.cat === c.id).length;
+    if (S.cats.length < 2) return toast('Eine Kategorie muss bleiben');
+    if (n) return toast(`Noch ${n} ${n === 1 ? 'Produkt' : 'Produkte'} drin. Erst umsortieren.`);
+    if (confirm(`Kategorie „${c.name}“ löschen?`)) { S.cats.splice(+t.dataset.i, 1); save(); refresh(); }
+    return;
+  }
   if (a === 'photo') return $('#photo').click();
   if (a === 'nophoto') { readEdit(); delete window._edit.p.img; return refresh(); }
   if (a === 'backup') return backupShare();
@@ -509,6 +553,7 @@ function refresh() { if (isWide() && ui.tab === 'kasse' && !layer) return render
 
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.dataset.ci !== undefined) { const v = t.value.trim(); if (v) { S.cats[+t.dataset.ci].name = v; save(); } }
   if (t.id === 'q') { ui.q = t.value; const pos = t.selectionStart; ui.keepScroll = true; render(); ui.keepScroll = false; const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
   if (t.id === 'given') { const v = parseEur(t.value); pay.given = isNaN(v) ? null : v; refreshTyping(t); }
   if (t.id === 'tip') { const v = parseEur(t.value || '0'); pay.tip = isNaN(v) || v < 0 ? 0 : v; refreshTyping(t); }
@@ -518,13 +563,14 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'day') { ui.day = t.value || tag(Date.now()); render(); }
   if (t.id === 'float') render();
+  if (t.dataset.ci !== undefined && !t.value.trim()) refresh();
   if (t.id === 'photo' && t.files[0]) {
     readEdit();
     shrink(t.files[0]).then(d => { window._edit.p.img = d; refresh(); }).catch(() => toast('Foto konnte nicht gelesen werden'));
   }
   if (t.id === 'file' && t.files[0]) {
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); if (!d.products || !d.sales) throw 0; if (!confirm('Aktuelle Daten durch das Backup ersetzen?')) return; S = d; S.settings = S.settings || {float:0, demo:false}; save(); cart = []; render(); toast('Backup geladen'); } catch (err) { toast('Datei ist kein gültiges Backup'); } t.value = ''; };
+    r.onload = () => { try { const d = JSON.parse(r.result); if (!d.products || !d.sales) throw 0; if (!confirm('Aktuelle Daten durch das Backup ersetzen?')) return; S = normalize(d); save(); cart = []; render(); toast('Backup geladen'); } catch (err) { toast('Datei ist kein gültiges Backup'); } t.value = ''; };
     r.readAsText(t.files[0]);
   }
 });

@@ -1,5 +1,5 @@
 // Offline-Cache für die st.o.lz Kasse. Bei Änderungen an index.html VERSION erhöhen.
-const VERSION = 'stolz-kasse-v3';
+const VERSION = 'stolz-kasse-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg',
   './fotos/lieblingsplatz.jpg', './fotos/lichterkrippe.jpg', './fotos/eichelkoerbchen.jpg', './fotos/kuerbis.jpg', './fotos/haekeltablett.jpg'];
 
