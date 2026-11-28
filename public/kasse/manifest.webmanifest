@@ -1,0 +1,13 @@
+{
+  "name": "st.o.lz Kasse",
+  "short_name": "Kasse",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f4f2",
+  "theme_color": "#33453a",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
