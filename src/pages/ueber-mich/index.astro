@@ -1,5 +1,6 @@
 ---
 import Seite from '../../layouts/Seite.astro';
+import { Image } from 'astro:assets';
 import Foto from '../../components/Foto.astro';
 import { fotos } from '../../data/fotos';
 ---
@@ -19,7 +20,20 @@ import { fotos } from '../../data/fotos';
       <Foto bild={fotos.claudia} alt="Claudia an der Nähmaschine, gezeichnet" unterschrift="Claudia in der Werkstatt" />
     </div>
   </section>
-  <section class="block" style="padding-top:0">
+  <section class="flaeche salbeiflaeche">
+    <div class="wrap versuch">
+      <figure>
+        <Image src={fotos['eichel-salbei']} alt="Das erste gehäkelte Eichelkörbchen, mit salbeigrünem Deckel" />
+        <figcaption>Versuch Nummer eins</figcaption>
+      </figure>
+      <div>
+        <h2>Das erste war oben viel zu eng.</h2>
+        <p>In meinem Kopf sah das Eichelkörbchen natürlich schon genauso aus, wie es werden sollte. Also wieder aufgemacht und von vorn angefangen. Die nächsten beiden sahen schon deutlich besser aus.</p>
+        <p>Am fertigen Stück sieht man die Versuche nicht mehr. Zeit, Material und ein bisschen Geduld stecken trotzdem drin.</p>
+      </div>
+    </div>
+  </section>
+  <section class="block">
     <div class="wrap mitte text">
       <h2>Lust auf etwas Eigenes?</h2>
       <p>Erzähl mir, was du dir vorstellst. Ich sage dir, was möglich ist.</p>

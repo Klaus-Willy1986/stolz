@@ -7,8 +7,7 @@ import { fotos } from '../data/fotos';
 const regal = [
   { bild: fotos.lichterkrippe, name: 'Lichterkrippe', aus: 'Holz', ziel: 'holz', alt: 'Tannenbaum aus Holz mit beleuchtetem Stern und Krippenfiguren' },
   { bild: fotos.haekeltablett, name: 'Häkeltablett', aus: 'Garn und Holz', ziel: 'garn', alt: 'Ovales Tablett mit grünem Häkelrand und Holzboden' },
-  { bild: fotos.kuerbis, name: 'Kürbis', aus: 'Garn', ziel: 'garn', alt: 'Gehäkelter Kürbis in Orange' },
-  { bild: fotos.lieblingsplatz, name: 'Lieblingsplatz', aus: 'Holz', ziel: 'holz', alt: 'Kleine Häuserzeile in Weiß und Salbei auf einem Holzsockel' },
+  { bild: fotos.eichelkoerbchen, name: 'Eichelkörbchen', aus: 'Garn', ziel: 'garn', alt: 'Zwei gehäkelte Eichelkörbchen in Salbei und Graublau, mit kleinem st.o.lz-Label' },
 ];
 const material = [
   { id: 'stoff', name: 'Stoff', text: 'Genäht. Damit hat alles angefangen.' },
@@ -26,11 +25,11 @@ const material = [
       </h1>
       <p>Kleine, feine Dinge, von Hand gemacht in Niddatal. Ganz leise bin ich ziemlich stolz darauf.</p>
       <div class="knoepfe">
-        <a class="knopf licht" href="/produkte/">Stücke ansehen</a>
+        <a class="knopf" href="/produkte/">Stücke ansehen</a>
         <a class="textlink" href="/kontakt/">Wunsch anfragen</a>
       </div>
     </div>
-    <Image src={fotos.eichelkoerbchen} alt="Zwei gehäkelte Eichelkörbchen in Salbei und Graublau, mit kleinem st.o.lz-Label" class="hero-bild" loading="eager" fetchpriority="high" />
+    <Image src={fotos.lieblingsplatz} alt="Kleine Häuserzeile in Weiß und Salbei auf einem Holzsockel" class="hero-bild" loading="eager" fetchpriority="high" />
   </section>
 
   <section class="block">
@@ -50,25 +49,16 @@ const material = [
           </li>
         ))}
       </ul>
+    </div>
+  </section>
+
+  <section class="flaeche materialflaeche">
+    <div class="wrap">
       <ul class="material" aria-label="Materialien">
         {material.map((m) => (
           <li><a href={`/produkte/#${m.id}`}><strong>{m.name}</strong><span>{m.text}</span></a></li>
         ))}
       </ul>
-    </div>
-  </section>
-
-  <section class="flaeche salbeiflaeche">
-    <div class="wrap versuch">
-      <figure>
-        <Image src={fotos['eichel-salbei']} alt="Das erste gehäkelte Eichelkörbchen, mit salbeigrünem Deckel" />
-        <figcaption>Versuch Nummer eins</figcaption>
-      </figure>
-      <div>
-        <h2>Das erste war oben viel zu eng.</h2>
-        <p>In meinem Kopf sah das Eichelkörbchen natürlich schon genauso aus, wie es werden sollte. Also wieder aufgemacht und von vorn angefangen. Die nächsten beiden sahen schon deutlich besser aus. Du siehst sie ganz oben auf dieser Seite.</p>
-        <p>Am fertigen Stück sieht man die Versuche nicht mehr. Zeit, Material und ein bisschen Geduld stecken trotzdem drin.</p>
-      </div>
     </div>
   </section>
 
