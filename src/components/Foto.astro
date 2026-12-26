@@ -9,11 +9,13 @@ interface Props {
   zeichnung?: 'baumwolle' | 'stoff' | 'holz' | 'garn' | 'gips' | 'herz';
   unterschrift?: string;
   verkauft?: boolean;
+  /** Gleicher Name auf zwei Seiten: das Foto gleitet beim Seitenwechsel an seinen neuen Platz. */
+  uebergang?: string;
 }
-const { bild, alt = '', zeichnung = 'baumwolle', unterschrift, verkauft = false } = Astro.props;
+const { bild, alt = '', zeichnung = 'baumwolle', unterschrift, verkauft = false, uebergang } = Astro.props;
 ---
 <figure class="foto">
-  <div class:list={['foto-flaeche', { 'mit-bild': bild }]}>
+  <div class:list={['foto-flaeche', { 'mit-bild': bild }]} style={uebergang && `view-transition-name: foto-${uebergang}`}>
     {bild
       ? <Image src={bild} alt={alt} class="foto-bild" widths={[320, bild.width]} sizes="(min-width: 48rem) 22rem, 90vw" />
       : <><Zeichnung name={zeichnung} groesse={72} /><span class="foto-hinweis">Foto folgt</span></>}

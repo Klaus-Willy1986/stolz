@@ -77,6 +77,7 @@ nav a:hover, nav a[aria-current='page'] { color: inherit; text-decoration: under
 .wortbild { font-size: clamp(3.5rem, 10.4vw, 10.5rem); line-height: 0.96; letter-spacing: -0.05em; font-weight: 500; margin-bottom: 0.4em; color: #8fa695; white-space: nowrap; }
 .wortbild span { display: block; }
 .wortbild b { font-weight: inherit; color: var(--tanne); }
+.wortbild b, .wortbild i { display: inline-block; font-style: normal; white-space: pre; }
 @media (prefers-reduced-motion: no-preference) {
   .wortbild { animation: leiser 1.6s var(--weich) 0.5s backwards; }
 }
@@ -191,3 +192,58 @@ footer.site p { grid-column: 1 / -1; margin: 0; font-size: 0.95rem; color: var(-
   nav ul { column-gap: 0.85rem; }
   nav a { font-size: 0.93rem; }
 }
+
+/* Bewegung. Alles hier ist Zugabe: ohne sie bleibt die Seite vollständig sichtbar. */
+.rahmen, .foto-flaeche.mit-bild { display: block; overflow: hidden; }
+.regal a .rahmen { margin: 0; }
+.hero { overflow: clip; }
+.materialflaeche { padding-block: 0; }
+.materialflaeche .wrap { width: 100%; }
+.material { gap: 0; grid-template-columns: repeat(4, 1fr); }
+.material a { height: 100%; padding: clamp(2.5rem, 5vw, 5rem) clamp(1.25rem, 2.5vw, 2.5rem); background: linear-gradient(var(--tanne), var(--tanne)) bottom / 100% 0 no-repeat; }
+.material li:first-child a { padding-left: var(--rand); }
+.material a:hover strong { text-decoration: none; }
+.material a:hover, .material a:focus-visible { background-size: 100% 100%; }
+.material a:hover *, .material a:focus-visible * { color: var(--weiss); }
+.material a:focus-visible { outline-offset: -6px; outline-color: var(--weiss); }
+.textlink { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.55rem) / 100% 1px no-repeat; }
+@media (max-width: 60rem) {
+  .material { grid-template-columns: 1fr 1fr; }
+  .material li:nth-child(odd) a { padding-left: var(--rand); }
+}
+@media (min-width: 48.01rem) {
+  html { scroll-padding-top: 6rem; }
+  header.site { position: sticky; top: 0; z-index: 10; background: rgb(255 255 255 / 0.86); backdrop-filter: blur(14px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wortbild b { transition: transform 0.95s cubic-bezier(0.7, 0, 0.15, 1); }
+  .wortbild i { transition: opacity 0.5s 0.45s; }
+  .wortbild.eins i { opacity: 0; transition-delay: 0s; }
+  .wortbild b { transform-origin: 0 50%; }
+  .wortbild.eins .wb-st { transform: translateY(var(--halb)) scale(var(--gross)); }
+  .wortbild.eins .wb-olz { transform: translate(var(--ran), calc(-1 * var(--halb))) scale(var(--gross)); }
+
+  .material a { transition: background-size 0.5s var(--weich); }
+  .material a * { transition: color 0.3s; }
+  .regal img, .produkt img { transition: transform 0.9s var(--weich); }
+  .regal a:hover img, .produkt:hover img { transform: scale(1.05); }
+  .textlink:hover { animation: strich 0.6s var(--weich); }
+
+  /* Fotos kommen beim Scrollen im Rahmen zur Ruhe, das Logo zeichnet sich */
+  @supports (animation-timeline: view()) {
+    .regal img, .produkt img { animation: ruhe linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    .hero-bild { transform-origin: 0 0; animation: naeher linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    .geschichte img { animation: zeichnen linear both; animation-timeline: view(); animation-range: entry 40% cover 50%; }
+  }
+
+  /* Seitenwechsel: weich, und dasselbe Foto gleitet an seinen neuen Platz */
+  @view-transition { navigation: auto; }
+  header.site { view-transition-name: kopf; }
+  ::view-transition-group(*) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+}
+@keyframes strich { from { background-size: 0 1px; } }
+@keyframes ruhe { from { scale: 1.16; } to { scale: 1; } }
+@keyframes naeher { to { scale: 1.12; } }
+@keyframes zeichnen { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

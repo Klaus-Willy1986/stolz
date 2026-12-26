@@ -5,9 +5,9 @@ import Termine from '../components/Termine.astro';
 import logo from '../assets/logo-weiss.png';
 import { fotos } from '../data/fotos';
 const regal = [
-  { bild: fotos.lichterkrippe, name: 'Lichterkrippe', aus: 'Holz', ziel: 'holz', alt: 'Tannenbaum aus Holz mit beleuchtetem Stern und Krippenfiguren' },
-  { bild: fotos.haekeltablett, name: 'Häkeltablett', aus: 'Garn und Holz', ziel: 'garn', alt: 'Ovales Tablett mit grünem Häkelrand und Holzboden' },
-  { bild: fotos.eichelkoerbchen, name: 'Eichelkörbchen', aus: 'Garn', ziel: 'garn', alt: 'Zwei gehäkelte Eichelkörbchen in Salbei und Graublau, mit kleinem st.o.lz-Label' },
+  { id: 'lichterkrippe', bild: fotos.lichterkrippe, name: 'Lichterkrippe', aus: 'Holz', ziel: 'holz', alt: 'Tannenbaum aus Holz mit beleuchtetem Stern und Krippenfiguren' },
+  { id: 'haekeltablett', bild: fotos.haekeltablett, name: 'Häkeltablett', aus: 'Garn und Holz', ziel: 'garn', alt: 'Ovales Tablett mit grünem Häkelrand und Holzboden' },
+  { id: 'eichelkoerbchen', bild: fotos.eichelkoerbchen, name: 'Eichelkörbchen', aus: 'Garn', ziel: 'garn', alt: 'Zwei gehäkelte Eichelkörbchen in Salbei und Graublau, mit kleinem st.o.lz-Label' },
 ];
 const material = [
   { id: 'stoff', name: 'Stoff', text: 'Genäht. Damit hat alles angefangen.' },
@@ -20,8 +20,8 @@ const material = [
   <section class="hero">
     <div class="hero-text">
       <h1 class="wortbild" aria-label="Stoff und Holz: st.o.lz">
-        <span aria-hidden="true"><b>St</b>off</span>
-        <span aria-hidden="true">und H<b>olz</b></span>
+        <span aria-hidden="true"><b class="wb-st">St</b><i>off</i></span>
+        <span aria-hidden="true"><i>und H</i><b class="wb-olz">olz</b></span>
       </h1>
       <p>Kleine, feine Dinge, von Hand gemacht in Niddatal. Ganz leise bin ich ziemlich stolz darauf.</p>
       <div class="knoepfe">
@@ -29,7 +29,7 @@ const material = [
         <a class="textlink" href="/kontakt/">Wunsch anfragen</a>
       </div>
     </div>
-    <Image src={fotos.lieblingsplatz} alt="Kleine Häuserzeile in Weiß und Salbei auf einem Holzsockel" class="hero-bild" loading="eager" fetchpriority="high" />
+    <Image src={fotos.lieblingsplatz} alt="Kleine Häuserzeile in Weiß und Salbei auf einem Holzsockel" class="hero-bild" style="view-transition-name: foto-lieblingsplatz" loading="eager" fetchpriority="high" />
   </section>
 
   <section class="block">
@@ -42,7 +42,7 @@ const material = [
         {regal.map((r) => (
           <li>
             <a href={`/produkte/#${r.ziel}`}>
-              <Image src={r.bild} alt={r.alt} />
+              <span class="rahmen" style={`view-transition-name: foto-${r.id}`}><Image src={r.bild} alt={r.alt} /></span>
               <strong>{r.name}</strong>
               <span>{r.aus}</span>
             </a>
@@ -52,8 +52,8 @@ const material = [
     </div>
   </section>
 
-  <section class="flaeche materialflaeche">
-    <div class="wrap">
+  <section class="materialflaeche">
+    <div>
       <ul class="material" aria-label="Materialien">
         {material.map((m) => (
           <li><a href={`/produkte/#${m.id}`}><strong>{m.name}</strong><span>{m.text}</span></a></li>
@@ -87,3 +87,33 @@ const material = [
     </div>
   </section>
 </Seite>
+
+<script>
+  // Aus "Stoff und Holz" rücken St und olz kurz zu "Stolz" zusammen und wieder zurück.
+  const wort = document.querySelector<HTMLElement>('.wortbild');
+  if (wort && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const st = wort.querySelector<HTMLElement>('.wb-st')!;
+    const olz = wort.querySelector<HTMLElement>('.wb-olz')!;
+    let laeuft = false;
+    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const spielen = async () => {
+      if (laeuft) return;
+      laeuft = true;
+      const a = st.getBoundingClientRect();
+      const b = olz.getBoundingClientRect();
+      const halb = (b.top - a.top) / 2;
+      const gross = Math.min(1.7, (b.right - a.left) / (a.width + b.width));
+      wort.style.setProperty('--gross', String(gross));
+      wort.style.setProperty('--halb', `${halb}px`);
+      wort.style.setProperty('--ran', `${a.left + a.width * gross - b.left}px`);
+      wort.classList.add('eins');
+      await pause(2700);
+      wort.classList.remove('eins');
+      await pause(1100);
+      laeuft = false;
+    };
+    document.fonts.ready.then(() => pause(1500)).then(spielen);
+    wort.addEventListener('pointerenter', spielen);
+    wort.addEventListener('click', spielen);
+  }
+</script>

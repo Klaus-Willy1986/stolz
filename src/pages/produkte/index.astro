@@ -23,7 +23,7 @@ const gruppen = [
           <div class="produkte">
             {produkte.filter((p) => p.material === g.id).map((p) => (
               <article class="produkt">
-                <Foto zeichnung={g.id} verkauft={p.verkauft} bild={p.bild ? fotos[p.bild] : undefined} alt={p.name} />
+                <Foto zeichnung={g.id} verkauft={p.verkauft} bild={p.bild ? fotos[p.bild] : undefined} alt={p.name} uebergang={p.bild} />
                 <h3>{p.name}</h3>
                 <p>{p.text}</p>
               </article>
