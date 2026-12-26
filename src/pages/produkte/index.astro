@@ -1,7 +1,6 @@
 ---
 import Seite from '../../layouts/Seite.astro';
 import Foto from '../../components/Foto.astro';
-import Zeichnung from '../../components/Zeichnung.astro';
 import produkte from '../../data/produkte.json';
 import { fotos } from '../../data/fotos';
 const gruppen = [
@@ -15,16 +14,15 @@ const gruppen = [
   <section class="block">
     <div class="wrap">
       <div class="text">
-        <p class="hand">Zum Stöbern</p>
         <h1>Was es bei mir gibt</h1>
         <p>Hier siehst du eine Auswahl. Vieles gibt es nur einmal, manches mache ich auf Wunsch noch einmal. Perfekt symmetrisch ist nicht alles, und genau das darf Handgemachtes auch sein. Wenn dir etwas gefällt, <a href="/kontakt/">schreib mir einfach</a>.</p>
       </div>
       {gruppen.map((g) => (
         <div class="gruppe" id={g.id}>
-          <h2><Zeichnung name={g.id} groesse={40} /> {g.titel}</h2>
+          <h2>{g.titel}</h2>
           <div class="produkte">
-            {produkte.filter((p) => p.material === g.id).map((p, i) => (
-              <article class="produkt zeig" style={`--warte:${i * 0.08}s`}>
+            {produkte.filter((p) => p.material === g.id).map((p) => (
+              <article class="produkt">
                 <Foto zeichnung={g.id} verkauft={p.verkauft} bild={p.bild ? fotos[p.bild] : undefined} alt={p.name} />
                 <h3>{p.name}</h3>
                 <p>{p.text}</p>
